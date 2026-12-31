@@ -46,6 +46,10 @@ time{display:block;margin:3px 0 0}
 #full{top:12px;right:10px}
 #dog{left:2%;width:54vw}
 }
+@media(max-width:600px) and (max-aspect-ratio:3/4){
+#scene{width:125%;left:-12.5%;right:auto}
+body:has(nav button:first-child[aria-pressed=true]) #scene{width:132%;left:-18%}
+}
 @media(max-height:550px){main{padding-top:7vh}h1{font-size:14vh}nav{margin-top:3vh;padding:3px}nav button{padding:.48em 1em}time{display:none}#timer{font-size:13vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
