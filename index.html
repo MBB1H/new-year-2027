@@ -108,7 +108,8 @@ const clocks=zones.map(timeZone=>new Intl.DateTimeFormat('ru',{hour:'2-digit',mi
 const targets=[20,21,21,23].map(h=>Date.UTC(2026,11,31,h))
 function automatic(t){return t<targets[0]+30000?0:t<targets[1]+30000?1:t<targets[2]+60000?2:3}
 const city=['Тбилиси','Балашиха','Москва','Алтея'],place=['Тбилиси','Балашихе','Москве','Алтее']
-let current=-1,selection=null,until=0,celebrate=false,last=Date.now()
+const finalCountdowns=[...new Set(targets)].map(t=>t-30000)
+let current=-1,selection=null,until=Infinity,celebrate=false
 const ruPlural=new Intl.PluralRules('ru')
 const units=[
  {one:'час',few:'часа',many:'часов'},
@@ -121,8 +122,7 @@ function renderUnit(v,j){
 }
 function tick(){
  const now=Date.now()
- if(now>=until||targets.some(t=>last<t&&now>=t))selection=null
- last=now
+ if(now>=until)selection=null
  const n=selection??automatic(now),seconds=Math.max(0,Math.ceil((targets[n]-now)/1000))
  if(n!==current||celebrate!==(seconds===0)){
  current=n;celebrate=!seconds
@@ -138,7 +138,13 @@ function tick(){
  ;[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].forEach(renderUnit)
  buttons.forEach((b,j)=>b.lastElementChild.textContent=clocks[j].format(now))
 }
-buttons.forEach((b,j)=>b.onclick=()=>{selection=j;until=Math.min(Date.now()+30000,...[targets[1]+30000,targets[1]+60000].filter(t=>t>Date.now()));tick()})
+buttons.forEach((b,j)=>b.onclick=()=>{
+ const now=Date.now()
+ if(targets.some(t=>now>=t-30000&&now<t)){tick();return}
+ selection=j
+ until=finalCountdowns.find(t=>t>now)??Infinity
+ tick()
+})
 tick();setInterval(tick,200);document.addEventListener('visibilitychange',tick)
 city.forEach((_,i)=>new Image().src=images[i])
 $('#full').hidden=!document.fullscreenEnabled
