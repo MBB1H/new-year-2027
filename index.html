@@ -90,7 +90,7 @@ time{display:block;margin:3px 0 0}
 }
 @media(max-height:550px) and (orientation:landscape){time{display:none}}
 @media(min-width:1101px){nav button{padding-inline:1em}}
-</style>
+body{touch-action:manipulation}#sky{z-index:5}#lights,#scene,.veil,canvas{pointer-events:none}</style>
 <img draggable="false" id="scene" alt=""><div class="veil"></div><canvas></canvas><svg id="lights"></svg>
 <main><div class="year"><button class="spark" aria-label="Открыть пожелание">✦</button><h1>2027</h1><button class="spark" aria-label="Открыть пожелание">✦</button></div>
 <h2 aria-live="polite"></h2>
@@ -344,7 +344,7 @@ size();addEventListener('resize',size)
 const fireColors=[...colors,'#b078ff','#df91ff','#9955ff','#55ff73','#a1ff57','#28ed91']
 function burst(x,y){
  let c=fireColors[Math.floor(rand()*fireColors.length)]
- for(let i=0;i<75;i++){let a=rand()*2*pi,v=(30+rand()*150)*Math.min(1,w/700);particles.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),c,life:1})}
+ for(let i=0;i<75;i++){let a=rand()*2*pi,v=(30+rand()*150)*Math.max(.78,Math.min(1,w/700));particles.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),c,life:1})}
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -352,11 +352,13 @@ const wishes=['Пусть родные будут рядом!','Побольше
 let wishIndex=Math.floor(rand()*wishes.length)
 function makeWish(x,y){
  tick()
+ if(reduce.matches)quietBurst(x,y)
+ else burst(x,y)
+ if(celebrate){
+  pending.push({x,y,text:wishes[wishIndex++%wishes.length]})
+  showPending()
+ }
  shot(true)
- if(!reduce.matches)burst(x,y)
- if(!celebrate)return
- pending.push({x,y,text:wishes[wishIndex++%wishes.length]})
- showPending()
 }
 function showPending(){
  const sky=$('#sky')
@@ -395,16 +397,46 @@ function showPending(){
   setTimeout(()=>{note.remove();showPending()},3000)
  }
 }
-addEventListener('click',e=>{
+let lastTap=-Infinity
+function activateSky(e,p){
  if(e.target.closest('button:not(.spark)'))return
- makeWish(e.clientX||w/2,e.clientY||h/3)
+ makeWish(p.clientX??w/2,p.clientY??h/3)
+}
+function touchSky(e){
+ if(e.button>0||e.isPrimary===false)return
+ lastTap=performance.now()
+ activateSky(e,e.changedTouches?.[0]||e)
+}
+if('PointerEvent' in window)addEventListener('pointerup',touchSky,{passive:true})
+else addEventListener('touchend',touchSky,{passive:true})
+addEventListener('click',e=>{
+ if(performance.now()-lastTap<750 && !(e.detail===0&&e.target.closest('.spark')))return
+ activateSky(e,e.detail===0?{clientX:w/2,clientY:h/3}:e)
 })
+const quiet=[]
+function quietBurst(x,y){
+ quiet.push({x,y,color:fireColors[Math.floor(rand()*fireColors.length)],start:performance.now()})
+ if(quiet.length>8)quiet.shift()
+}
+function drawQuiet(t){
+ while(quiet.length&&t-quiet[0].start>850)quiet.shift()
+ for(const b of quiet){
+  ctx.globalAlpha=Math.min(1,Math.max(0,(850-t+b.start)/450))
+  ctx.lineWidth=3
+  for(let i=0;i<28;i++){
+   const a=i*pi/14,dx=Math.cos(a),dy=Math.sin(a),r=i%2?30:53
+   ctx.strokeStyle=i%2?'#ffe28a':b.color
+   ctx.beginPath();ctx.moveTo(b.x+dx*r*.5,b.y+dy*r*.5);ctx.lineTo(b.x+dx*r,b.y+dy*r);ctx.stroke()
+  }
+ }
+ ctx.globalAlpha=1
+}
 function frame(t){
  requestAnimationFrame(frame)
  const dt=Math.min(.05,(t-prev)/1000);prev=t
  ctx.clearRect(0,0,w,h)
 
- if(reduce.matches)return
+ if(reduce.matches){drawQuiet(t);return}
  if(celebrate&&t>next){burst(w*(rand()*.86+.07),h*(rand()*.36+.08));next=t+430}
  for(let s of snow){
  s[1]=(s[1]+dt*(s[2]*15+9)/h)%1
@@ -413,7 +445,7 @@ function frame(t){
  }
  particles=particles.filter(p=>p.life>0)
  for(let p of particles){
- ctx.globalAlpha=p.life;ctx.strokeStyle=p.c;ctx.lineWidth=2
+ ctx.globalAlpha=p.life;ctx.strokeStyle=p.c;ctx.lineWidth=w<600?2.6:2
  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.045,p.y-p.vy*.045);ctx.stroke()
  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=95*dt;p.life-=dt*.72
  }
