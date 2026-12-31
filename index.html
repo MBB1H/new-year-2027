@@ -66,11 +66,11 @@ time{display:block;margin:3px 0 0}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .wish{position:absolute;width:min(94vw,330px);padding:6px 10px 12px;color:#fff6cf;
 font:italic bold clamp(18px,2vw,25px)/1.12 Georgia,serif;text-shadow:0 1px 5px #050924,0 0 9px #081139;
-background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shine 7s both}
+background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shine 7s linear both}
 .wish em{display:block;font:normal 34px/1 Georgia;color:#ffe389;filter:drop-shadow(0 0 8px orange);animation:twinkle 1.2s ease-in-out infinite alternate}
 .wish em:before,.wish em:after{content:"✧  ✦";display:inline-block;font-size:15px;margin:0 14px;vertical-align:middle;letter-spacing:5px}
 .wish em:after{transform:scaleX(-1)}
-@keyframes shine{0%{opacity:0;transform:translateY(14px) scale(.65)}10%,73%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-20px);filter:blur(3px)}}
+@keyframes shine{0%,85.714286%{opacity:1}100%{opacity:0}}
 @keyframes twinkle{to{transform:scale(1.12);filter:drop-shadow(0 0 13px #ffca43)}}
 @media(max-height:600px){.wish{font-size:16px}.wish em{font-size:23px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
