@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Репетиция · Три полуночи · Новый год 2027</title>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Новогодний отсчет 2027</title><link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzEwMjY1NiIvPjxwYXRoIHN0cm9rZT0iI2ZmY2E2MiIgc3Ryb2tlLXdpZHRoPSIzIiBkPSJNMTYgMjR2NSIvPjxwYXRoIGZpbGw9IiM0NmUxYWMiIGQ9Ik0xNiA1IDcgMTZoNGwtNiA2aDVsLTYgNWgyNGwtNi01aDVsLTYtNmg0WiIvPjxwYXRoIGZpbGw9IiNmZmRiNjIiIGQ9Im0xNiAxIDEuNyAzLjQgMy44LjUtMi44IDIuNy43IDMuOC0zLjQtMS44LTMuNCAxLjguNy0zLjgtMi44LTIuNyAzLjgtLjVaIi8+PGNpcmNsZSBjeD0iMTQiIGN5PSIxNSIgcj0iMiIgZmlsbD0iI2Y4MzE1MyIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTkiIHI9IjIiIGZpbGw9IiNmZmY4ZDIiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjIzIiByPSIyIiBmaWxsPSIjZmZjMjM4Ii8+PC9zdmc+">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}img,svg{-webkit-user-drag:none}
 body{margin:0;background:#091739;color:#fff7dc;font:16px ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;text-align:center;overflow:hidden}
@@ -66,11 +66,11 @@ time{display:block;margin:3px 0 0}
 #sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .wish{position:absolute;width:min(94vw,330px);padding:6px 10px 12px;color:#fff6cf;
 font:italic bold clamp(18px,2vw,25px)/1.12 Georgia,serif;text-shadow:0 1px 5px #050924,0 0 9px #081139;
-background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shine 7s linear both}
+background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shine 3s linear both}
 .wish em{display:block;font:normal 34px/1 Georgia;color:#ffe389;filter:drop-shadow(0 0 8px orange);animation:twinkle 1.2s ease-in-out infinite alternate}
 .wish em:before,.wish em:after{content:"✧  ✦";display:inline-block;font-size:15px;margin:0 14px;vertical-align:middle;letter-spacing:5px}
 .wish em:after{transform:scaleX(-1)}
-@keyframes shine{0%,85.714286%{opacity:1}100%{opacity:0}}
+@keyframes shine{0%,83.333333%{opacity:1}100%{opacity:0}}
 @keyframes twinkle{to{transform:scale(1.12);filter:drop-shadow(0 0 13px #ffca43)}}
 @media(max-height:600px){.wish{font-size:16px}.wish em{font-size:23px}}
 @media(max-width:760px), (max-height:600px){
@@ -153,12 +153,9 @@ function playPart(f,end,len,level,delay=0,type='sine',q=1,attack=.006){
  if(type==='noise')s.start(t,Math.random());else s.start(t)
  s.stop(t+len+.01)
 }
-function clockClick(seconds){
- const final=seconds<=10
- const hz=final?(seconds<=3?1390:1160):(seconds%2?980:800)
- playPart(hz,hz*.78,final?.32:.19,final?.39:.21,0,'triangle',1,.003)
- playPart(3800,1600,.115,final?.3:.18,0,'noise',.9,.002)
- if(final)playPart(hz,hz,.21,.19,.035,'sine',1,.006)
+function clockClick(){
+ playPart(1680,780,.074,.105,0,'triangle',1,.001)
+ playPart(4200,1800,.055,.14,0,'noise',1,.001)
 }
 function chime(pitch,delay){
  ;[1,2.01,2.73,4.13,5.42,6.82].forEach((k,i)=>playPart(pitch*k,pitch*k*.999,4.6-i*.64,[.16,.09,.06,.035,.018,.012][i],delay))
@@ -248,7 +245,7 @@ function soundTick(n,seconds,now){
  const key=n+'-'+seconds
  if(stamp===key)return
  stamp=key
- if(seconds>0)clockClick(seconds)
+ if(seconds>0)clockClick()
  if(!seconds)shot(false)
  if(!seconds&&now-targets[n]<3000){
   chime(293,0);chime(392,1.12);chime(293,2.24)
@@ -383,7 +380,7 @@ function showPending(){
   note.style.left=pos.l+'px'
   note.style.top=pos.t+'px'
   pending.shift()
-  setTimeout(()=>{note.remove();showPending()},7000)
+  setTimeout(()=>{note.remove();showPending()},3000)
  }
 }
 addEventListener('click',e=>{
