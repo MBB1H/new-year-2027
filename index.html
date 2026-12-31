@@ -14,7 +14,7 @@ h2{font-size:clamp(20px,min(3vw,4vh),64px);margin:1.5vh 0 2vh;line-height:1.18;f
 #timer{display:flex;align-items:start;font-variant-numeric:tabular-nums;font-size:clamp(46px,min(9.5vw,13.4vh),220px);line-height:1;font-weight:750;letter-spacing:-.05em}
 #timer div{min-width:1.52em}
 #timer small{display:block;font-size:clamp(10px,min(1.2vw,1.65vh),26px);font-weight:600;text-transform:uppercase;letter-spacing:.18em;margin-top:1.2vh}
-i{font:inherit;color:#ffd471;font-size:.67em;line-height:1.26;animation:pulse 1s infinite alternate}
+.flake{flex:none;width:.31em;height:.31em;margin-top:.345em;color:#ffda80;filter:drop-shadow(0 0 .04em #ffb73e55);animation:pulse 1s infinite alternate}
 nav{display:flex;border:1px solid #ffffff45;border-radius:36px;background:#061739ba;padding:5px;backdrop-filter:blur(14px);margin-top:3vh;box-shadow:0 4px 20px #020a2840}
 button{font:inherit;font-weight:600;color:white;background:none;border:none;border-radius:32px;padding:.7em 1.35em;cursor:pointer;transition:background .25s;touch-action:manipulation}
 button:hover{background:#ffffff22}
@@ -87,7 +87,7 @@ background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shin
 <img draggable="false" id="scene" alt=""><div class="veil"></div><canvas></canvas><svg id="lights"></svg>
 <main><div class="year"><button class="spark" aria-label="Открыть пожелание">✦</button><h1>2027</h1><button class="spark" aria-label="Открыть пожелание">✦</button></div>
 <h2 aria-live="polite"></h2>
-<div id="timer" role="timer"><div><b></b><small>Часы</small></div><i>:</i><div><b></b><small>Минуты</small></div><i>:</i><div><b></b><small>Секунды</small></div></div>
+<div id="timer" role="timer"><div><b></b><small>Часы</small></div><svg class="flake" viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(0)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(60)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(120)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(180)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(240)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(300)" d="M0 0V-14M-4-10L0-6 4-10"/></svg><div><b></b><small>Минуты</small></div><svg class="flake" viewBox="-16 -16 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(0)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(60)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(120)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(180)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(240)" d="M0 0V-14M-4-10L0-6 4-10"/><path transform="rotate(300)" d="M0 0V-14M-4-10L0-6 4-10"/></svg><div><b></b><small>Секунды</small></div></div>
 <div id="message" hidden></div>
 <nav aria-label="Выбрать город"><button>Тбилиси<time></time></button><button>Балашиха<time></time></button><button>Москва<time></time></button><button>Алтея<time></time></button></nav>
 </main><div id="sky" role="status"></div>
@@ -132,7 +132,7 @@ function renderUnit(v,j){
 }
 const pending=[]
 const soundButton=$('#sound')
-let ac,bus,noise,on=false,lastShot=-10,stamp='',soundCity=-1
+let ac,bus,limiter,noise,on=false,lastShot=-10,stamp='',soundCity=-1
 function labelSound(){
  soundButton.setAttribute('aria-pressed',String(on))
  soundButton.setAttribute('aria-label',soundButton.title=on?'Выключить звук':'Включить звук')
@@ -152,9 +152,12 @@ function playPart(f,end,len,level,delay=0,type='sine',q=1,attack=.006){
  if(type==='noise')s.start(t,Math.random());else s.start(t)
  s.stop(t+len+.01)
 }
-function clockClick(){
- playPart(1680,780,.074,.105,0,'triangle',1,.001)
- playPart(4200,1800,.055,.14,0,'noise',1,.001)
+function clockClick(seconds){
+ const final=seconds<=10
+ const hz=final?(seconds<=3?1390:1160):(seconds%2?980:800)
+ playPart(hz,hz*.78,final?.32:.19,final?.39:.21,0,'triangle',1,.003)
+ playPart(3800,1600,.115,final?.3:.18,0,'noise',.9,.002)
+ if(final)playPart(hz,hz,.21,.19,.035,'sine',1,.006)
 }
 function chime(pitch,delay){
  ;[1,2.01,2.73,4.13,5.42,6.82].forEach((k,i)=>playPart(pitch*k,pitch*k*.999,4.6-i*.64,[.16,.09,.06,.035,.018,.012][i],delay))
@@ -174,7 +177,7 @@ function shot(manual){
  lastShot=t
  const p=.8+Math.random()*.4,v=manual?1:.68
  playPart(520,3600,.43,.14*v,0,'noise',3,.1)
- playPart(800*p,2200*p,.39,.026*v,0,'sine',1,.11)
+ playPart(800*p,2200*p,.39,.066*v,0,'sine',1,.11)
  playPart(170*p,45,.85,.23*v,.32)
  playPart(580,60,1.35,.86*v,.32,'noise',.6)
  playPart(2700,550,.44,.28*v,.32,'noise')
@@ -189,8 +192,14 @@ function silence(){
 }
 function connectSound(){
  silence()
- bus=ac.createGain();bus.gain.value=.68
- bus.connect(ac.destination)
+ if(!limiter){
+  limiter=ac.createDynamicsCompressor()
+  limiter.threshold.value=-10;limiter.knee.value=6;limiter.ratio.value=12
+  limiter.attack.value=.003;limiter.release.value=.16
+  limiter.connect(ac.destination)
+ }
+ bus=ac.createGain();bus.gain.value=1.55
+ bus.connect(limiter)
 }
 function soundTick(n,seconds,now){
  if(!on||!bus||document.hidden||ac.state!=='running')return
@@ -198,7 +207,7 @@ function soundTick(n,seconds,now){
  const key=n+'-'+seconds
  if(stamp===key)return
  stamp=key
- if(seconds>0&&seconds<=10)clockClick()
+ if(seconds>0)clockClick(seconds)
  if(!seconds&&now-targets[n]<3000){
   chime(293,0);chime(392,1.12);chime(293,2.24)
   if(n===3){woof(1.78,365);woof(2.05,408)}
@@ -215,9 +224,9 @@ soundButton.onclick=async()=>{
   }
   await ac.resume()
   connectSound();on=true;soundCity=current;labelSound()
-  const old=stamp
+  stamp=''
+  
   tick()
-  if(!celebrate&&(old===stamp||Number(stamp.split('-')[1])>10))clockClick()
   if(celebrate)shot(true)
  }catch{on=false;labelSound();soundButton.title='Звук недоступен в этом браузере'}
 }
@@ -227,7 +236,14 @@ document.addEventListener('visibilitychange',()=>{
  else{connectSound();ac.resume().then(tick).catch(()=>{on=false;labelSound()})}
 })
 labelSound()
-
+function wakeAudio(){
+ if(on&&!document.hidden&&ac.state!=='running'){
+  if(!bus)connectSound()
+  ac.resume().then(tick).catch(()=>{silence();on=false;labelSound()})
+ }
+}
+addEventListener('pointerdown',wakeAudio)
+addEventListener('pageshow',wakeAudio)
 function tick(){
  const now=Date.now()
  if(now>=until)selection=null
@@ -256,7 +272,7 @@ buttons.forEach((b,j)=>b.onclick=()=>{
  until=finalCountdowns.find(t=>t>now)??Infinity
  tick()
 })
-tick();setInterval(tick,200);document.addEventListener('visibilitychange',tick)
+tick();setInterval(tick,100);document.addEventListener('visibilitychange',tick)
 city.forEach((_,i)=>new Image().src=images[i])
 $('#full').hidden=!document.fullscreenEnabled
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
