@@ -128,6 +128,8 @@ function tick(){
  const n=demoCity===2?2:automatic(now),seconds=Math.max(0,Math.ceil((targets[n]-now)/1000))
  if(n!==current||celebrate!==(seconds===0)){
  current=n;celebrate=!seconds
+ if(!celebrate)$('#sky').replaceChildren()
+ document.querySelectorAll('.spark').forEach(b=>b.setAttribute('aria-label',celebrate?'Открыть пожелание':'Запустить салют'))
  $('#scene').src=images[n]
  $('#scene').alt=['Старый Тбилиси и крепость Нарикала','Зимний вечер в Балашихе, дом с арочными лоджиями','Красная площадь и Кремль','Старый город Алтеи и церковь с голубым куполом'][n]
  $('h2').textContent=celebrate?'С Новым годом, '+city[n]+'!':'До Нового года в '+place[n]
@@ -172,7 +174,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const wishes=['Пусть родные будут рядом!','Побольше добрых встреч!','Пусть дома будет тепло!','С Новым годом, любимые!','Пусть сбудется заветное!','Здоровья всей семье!','Пусть будет больше поводов смеяться!','Обнимаем через города!','Пусть этот год нас всех соберёт!','Счастья в каждом доме!','Пусть любовь согревает!','Чудес в новом году!']
 let wishIndex=Math.floor(rand()*wishes.length)
 function makeWish(x,y){
+ tick()
  if(!reduce.matches)burst(x,y)
+ if(!celebrate)return
  const sky=$('#sky'),note=document.createElement('div'),star=document.createElement('em')
  note.className='wish';star.textContent='★'
  note.append(star,wishes[wishIndex++%wishes.length])
