@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Репетиция · Три полуночи · Новый год 2027</title>
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}img,svg{-webkit-user-drag:none}
 body{margin:0;background:#091739;color:#fff7dc;font:16px ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;text-align:center;overflow:hidden}
 #scene,canvas,.veil{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #scene{object-fit:fill;object-position:center bottom}
@@ -73,9 +73,13 @@ background:radial-gradient(ellipse,#091849dd 10%,transparent 72%);animation:shin
 @keyframes shine{0%,85.714286%{opacity:1}100%{opacity:0}}
 @keyframes twinkle{to{transform:scale(1.12);filter:drop-shadow(0 0 13px #ffca43)}}
 @media(max-height:600px){.wish{font-size:16px}.wish em{font-size:23px}}
+@media(max-width:760px), (max-height:600px){
+ .wish{width:min(96vw,320px);font-size:17px;padding:4px 6px 6px}
+ .wish em{font-size:23px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<img id="scene" alt=""><div class="veil"></div><canvas></canvas><svg id="lights"></svg>
+<img draggable="false" id="scene" alt=""><div class="veil"></div><canvas></canvas><svg id="lights"></svg>
 <main><div class="year"><button class="spark" aria-label="Открыть пожелание">✦</button><h1>2027</h1><button class="spark" aria-label="Открыть пожелание">✦</button></div>
 <h2 aria-live="polite"></h2>
 <div id="timer" role="timer"><div><b></b><small>Часы</small></div><i>:</i><div><b></b><small>Минуты</small></div><i>:</i><div><b></b><small>Секунды</small></div></div>
@@ -121,6 +125,7 @@ function renderUnit(v,j){
  digits[j].textContent=String(v).padStart(2,'0')
  digits[j].nextElementSibling.textContent=units[j][ruPlural.select(v)]
 }
+const pending=[]
 function tick(){
  const now=demoNow()
  if(now>=until||targets.some(t=>last<t&&now>=t))selection=null
@@ -128,7 +133,7 @@ function tick(){
  const n=demoCity===2?2:automatic(now),seconds=Math.max(0,Math.ceil((targets[n]-now)/1000))
  if(n!==current||celebrate!==(seconds===0)){
  current=n;celebrate=!seconds
- if(!celebrate)$('#sky').replaceChildren()
+ if(!celebrate){pending.length=0;$('#sky').replaceChildren()}
  document.querySelectorAll('.spark').forEach(b=>b.setAttribute('aria-label',celebrate?'Открыть пожелание':'Запустить салют'))
  $('#scene').src=images[n]
  $('#scene').alt=['Старый Тбилиси и крепость Нарикала','Зимний вечер в Балашихе, дом с арочными лоджиями','Красная площадь и Кремль','Старый город Алтеи и церковь с голубым куполом'][n]
@@ -165,8 +170,9 @@ function size(){
  $('#lights').innerHTML=svg
 }
 size();addEventListener('resize',size)
+const fireColors=[...colors,'#b078ff','#df91ff','#9955ff','#55ff73','#a1ff57','#28ed91']
 function burst(x,y){
- let c=colors[Math.floor(rand()*5)]
+ let c=fireColors[Math.floor(rand()*fireColors.length)]
  for(let i=0;i<75;i++){let a=rand()*2*pi,v=(30+rand()*150)*Math.min(1,w/700);particles.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a),c,life:1})}
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -177,19 +183,45 @@ function makeWish(x,y){
  tick()
  if(!reduce.matches)burst(x,y)
  if(!celebrate)return
- const sky=$('#sky'),note=document.createElement('div'),star=document.createElement('em')
- note.className='wish';star.textContent='★'
- note.append(star,wishes[wishIndex++%wishes.length])
- sky.replaceChildren(note)
- const nav=$('nav').getBoundingClientRect(),width=note.offsetWidth,height=note.offsetHeight
- let left=Math.max(0,Math.min(w-width,x-width/2))
- let top=y-height/2
- if(w-width*2>nav.width+30){
-  left=x<w/2?Math.min(left,nav.left-width-5):Math.max(left,nav.right+5)
- }else top=nav.bottom+Math.max(6,Math.min(24,(h-nav.bottom-height)/4))
- note.style.left=left+'px'
- note.style.top=Math.max(12,Math.min(h-height-6,top))+'px'
- setTimeout(()=>note.remove(),7000)
+ pending.push({x,y,text:wishes[wishIndex++%wishes.length]})
+ showPending()
+}
+function showPending(){
+ const sky=$('#sky')
+ while(celebrate && pending.length){
+  const {x,y,text}=pending[0]
+  const note=document.createElement('div'),star=document.createElement('em')
+  note.className='wish';star.textContent='★'
+  note.append(star,text)
+  sky.append(note)
+  const nav=$('nav').getBoundingClientRect(),year=$('.year').getBoundingClientRect()
+  const width=note.offsetWidth,height=note.offsetHeight
+  const taken=Array.from(sky.children).slice(0,-1).map(el=>el.getBoundingClientRect())
+  const spots=[]
+  function region(left,top,right,bottom){
+   if(right-left<width||bottom-top<height)return
+   const cols=Math.floor((right-left)/width)
+   for(let col=0;col<cols;col++){
+    const l=left+(col+.5)*(right-left)/cols-width/2
+    for(let t=top;t+height<=bottom;t+=height+4){
+     if(taken.some(b=>l<b.right&&l+width>b.left&&t<b.bottom&&t+height>b.top))continue
+     spots.push({l,t,d:Math.hypot(l+width/2-x,t+height/2-y)})
+    }
+   }
+  }
+  const edge=Math.min(nav.left,year.left,(w-420)/2)-6
+  const ceiling=Math.max(8,h*.075)
+  region(0,ceiling,edge,nav.bottom)
+  region(w-edge,ceiling,w,nav.bottom)
+  region(0,nav.bottom+5,w,h*.98-(current===3?$('#dog').getBoundingClientRect().height:0))
+  region(0,4,w,year.top-3)
+  if(!spots.length && taken.length){note.remove();return}
+  const pos=spots.sort((a,b)=>a.d-b.d)[0]||{l:(w-width)/2,t:Math.min(nav.bottom+4,h-height)}
+  note.style.left=pos.l+'px'
+  note.style.top=pos.t+'px'
+  pending.shift()
+  setTimeout(()=>{note.remove();showPending()},7000)
+ }
 }
 addEventListener('click',e=>{
  if(e.target.closest('button:not(.spark)'))return
